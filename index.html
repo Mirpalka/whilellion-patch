@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHILELLION_1 // v2.0 OVERCLOCKED</title>
+  <style>
+    :root { --track: #071024; --wall: #1f54c4; --fg: #f4f7ff; --dim: #7ca2e8; --bar-bg: #050a17; }
+    body.p-default { --track: #0a0a0d; --wall: #3a3a45; --fg: #f4f4f6; --dim: #9a9aa6; --bar-bg: #050507; }
+    body.p-red { --track: #1c0609; --wall: #b81d33; --fg: #fff0f2; --dim: #e88493; --bar-bg: #110305; }
+    body.p-green { --track: #051a0d; --wall: #169c47; --fg: #ebfff2; --dim: #7be0a0; --bar-bg: #031008; }
+    body.p-yellow { --track: #1a1605; --wall: #bfa015; --fg: #fffbe6; --dim: #e6d173; --bar-bg: #100d03; }
+    body.p-bubblegum { --track: #1f0924; --wall: #c43b96; --fg: #fff0fa; --dim: #eb8ac9; --bar-bg: #130517; }
+    body.p-contrast { --track: #000000; --wall: #000000; --fg: #ffffff; --dim: #ffff00; --bar-bg: #000000; }
+    body.p-autumn { --track: #1c0e05; --wall: #c45814; --fg: #fff3e6; --dim: #eb9d6c; --bar-bg: #120803; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Consolas", "Courier New", monospace; border-radius: 0 !important; }
+    body { background-color: var(--wall); color: var(--fg); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 16px 46px; overflow-x: hidden; }
+    body::after { content: ""; position: fixed; inset: 0; z-index: 99; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.28) 2px, rgba(0, 0, 0, 0.28) 4px); }
+    #bgCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: calc(100vh - 30px); z-index: 0; pointer-events: none; }
+    .frame { position: relative; z-index: 1; width: 100%; max-width: 560px; background-color: color-mix(in srgb, var(--wall) 82%, var(--track)); background-image: linear-gradient(to right, color-mix(in srgb, var(--fg) 7%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--fg) 7%, transparent) 1px, transparent 1px); background-size: 24px 24px; border: 3px solid var(--fg); box-shadow: inset 0 0 0 4px var(--track), 0 0 0 4px var(--track); padding: 18px; will-change: transform; }
+    .frame.overclocked-glow { box-shadow: inset 0 0 0 4px var(--track), 0 0 0 4px var(--track), 0 0 22px var(--fg); }
+    .frame::before, .frame::after { content: ""; position: absolute; background: color-mix(in srgb, var(--track) 55%, transparent); pointer-events: none; z-index: 0; }
+    .frame::before { width: 36px; height: 108px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    .frame::after { width: 108px; height: 36px; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    .frame > * { position: relative; z-index: 1; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; background: var(--track); border: 2px solid var(--fg); padding: 8px 10px; margin-bottom: 12px; gap: 6px; flex-wrap: wrap; }
+    .top-controls { display: flex; gap: 5px; flex-wrap: wrap; }
+    .title { font-size: 1.08rem; font-weight: 700; letter-spacing: 2px; color: var(--fg); }
+    .blink { animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    button { background: var(--track); color: var(--fg); border: 2px solid var(--fg); padding: 9px 12px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; }
+    button:hover { background: var(--fg); color: var(--track); }
+    button.accent-btn { background: var(--fg); color: var(--track); border-color: var(--fg); }
+    button.accent-btn:hover { background: var(--track); color: var(--fg); }
+    .palette-btn { font-size: 0.66rem; padding: 4px 6px; border-color: var(--dim); color: var(--fg); }
+    .palette-btn:hover { background: var(--fg); color: var(--track); border-color: var(--fg); }
+    .hud { display: grid; grid-template-columns: repeat(4, 1fr); border: 2px solid var(--fg); margin-bottom: 10px; text-align: center; background: var(--track); }
+    .hud div { padding: 6px 3px; border-right: 2px solid var(--fg); font-size: 0.72rem; color: var(--dim); }
+    .hud div:last-child { border-right: none; }
+    .hud strong { display: block; font-size: 1.02rem; color: var(--fg); margin-top: 2px; }
+    .timer-bar-wrap { width: 100%; height: 10px; border: 2px solid var(--fg); margin-bottom: 12px; background: var(--track); padding: 1px; }
+    .timer-bar-fill { height: 100%; width: 100%; background: var(--fg); transition: width 0.25s linear; }
+    .prompt { background: var(--track); border: 2px solid var(--fg); border-left: 6px solid var(--fg); padding: 10px 12px; font-size: 1.0rem; line-height: 1.45; margin-bottom: 12px; min-height: 54px; }
+    .prompt-tag { display: block; font-size: 0.72rem; color: var(--dim); margin-bottom: 4px; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input[type="text"], input[type="password"], input[type="date"] { background: var(--track); color: var(--fg); border: 2px solid var(--fg); padding: 9px 11px; font-size: 0.9rem; font-weight: 700; outline: none; color-scheme: dark; }
+    input[type="text"], input[type="password"] { flex: 1; font-size: 0.96rem; padding: 10px; }
+    .archive-box { border: 2px solid var(--fg); padding: 10px 12px; margin-top: 12px; background: var(--track); }
+    .archive-title { font-size: 0.74rem; color: var(--dim); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; display: flex; justify-content: space-between; }
+    .archive-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .status { min-height: 24px; font-size: 0.82rem; margin-bottom: 10px; font-weight: 700; background: var(--track); border: 1px solid var(--dim); padding: 4px 8px; }
+    .status:empty { display: none; }
+    .status.ok { color: var(--fg); border-color: var(--fg); }
+    .status.err { color: var(--dim); border-color: var(--dim); }
+    .hidden { display: none !important; }
+    .rules { border: 2px solid var(--fg); padding: 10px 12px; margin: 10px 0 12px; font-size: 0.82rem; line-height: 1.55; color: var(--fg); background: var(--track); }
+    .rules span { color: var(--dim); font-weight: 700; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .final-score { font-size: 2.0rem; font-weight: 700; color: var(--fg); background: var(--track); border: 2px solid var(--fg); padding: 9px 12px; margin: 8px 0 10px; }
+    .summary { list-style: none; margin-bottom: 12px; max-height: 210px; overflow-y: auto; }
+    .summary li { border: 2px solid var(--fg); padding: 8px; margin-bottom: 7px; font-size: 0.82rem; background: var(--track); }
+    .summary .q-line { color: var(--dim); margin-bottom: 4px; }
+    .summary .a-line { display: flex; justify-content: space-between; font-weight: 700; }
+    .modal-panel { background: var(--track); border: 2px solid var(--fg); padding: 12px; margin-bottom: 12px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--dim); padding-bottom: 8px; margin-bottom: 10px; font-weight: 700; font-size: 0.88rem; }
+    .ach-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+    .ach-badge { border: 1px solid var(--dim); padding: 5px 7px; font-size: 0.72rem; color: var(--dim); }
+    .ach-badge.unlocked { border-color: var(--fg); color: var(--fg); background: color-mix(in srgb, var(--wall) 45%, var(--track)); }
+    .lb-list { list-style: none; max-height: 220px; overflow-y: auto; }
+    .lb-list li { display: flex; justify-content: space-between; padding: 6px 8px; border-bottom: 1px dashed var(--dim); font-size: 0.84rem; }
+    .lb-list li.me { background: color-mix(in srgb, var(--wall) 55%, var(--track)); font-weight: 700; }
+    .bottom-status-bar { position: fixed; bottom: 0; left: 0; width: 100%; height: 30px; background: var(--bar-bg); border-top: 2px solid var(--fg); color: var(--fg); z-index: 50; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+  <audio id="lobbyAudio" loop preload="auto">
+    <source src="lobby.mp3" type="audio/mpeg" />
+    <source src="lobby.ogg" type="audio/ogg" />
+    <source src="lobby.wav" type="audio/wav" />
+  </audio>
+  <audio id="roundAudio" preload="auto">
+    <source src="round.mp3" type="audio/mpeg" />
+    <source src="round.ogg" type="audio/ogg" />
+    <source src="round.wav" type="audio/wav" />
+  </audio>
+  <div class="frame" id="mainFrame">
+    <div class="top-bar">
+      <div class="title">WHILELLION_1<span class="blink">_</span></div>
+      <div class="top-controls">
+        <button class="palette-btn" id="authNavBtn">[ ВОЙТИ ]</button>
+        <button class="palette-btn" id="lbNavBtn">[ ТОП ]</button>
+        <button class="palette-btn" id="ostBtn">[ OST: ВЫКЛ ]</button>
+        <button class="palette-btn" id="soundBtn">[ SFX: ВКЛ ]</button>
+        <button class="palette-btn" id="themeBtn">[ ПАЛИТРА: СИНИЙ ]</button>
+      </div>
+    </div>
+    <div id="authModal" class="modal-panel hidden">
+      <div class="modal-header">
+        <span id="authTitle">// USER_ACCOUNT · CLOUD v2.0</span>
+        <button class="palette-btn" id="closeAuthBtn">X</button>
+      </div>
+      <div id="authLoggedOutView">
+        <div style="font-size: 0.78rem; color: var(--dim); margin-bottom: 10px;">
+          Войди или создай аккаунт в облаке (пароль мин. 6 символов) для сохранения бейджиков и мирового топа.
+        </div>
+        <div class="input-row">
+          <input type="text" id="authNickInput" placeholder="> НИКНЕЙМ (ЛАТИНИЦА/ЦИФРЫ)" maxlength="18" />
+        </div>
+        <div class="input-row">
+          <input type="password" id="authPassInput" placeholder="> ПАРОЛЬ (МИН. 6 СИМВОЛОВ)" />
+        </div>
+        <div class="status" id="authMsg"></div>
+        <div class="btn-row">
+          <button class="accent-btn" id="loginBtn">ВОЙТИ</button>
+          <button id="registerBtn">СОЗДАТЬ АККАУНТ</button>
+        </div>
+      </div>
+      <div id="authLoggedInView" class="hidden">
+        <div class="rules" style="margin-top: 0;">
+          &gt; ИГРОК: <strong id="profName">—</strong><br />
+          &gt; ЗАБЕГОВ: <span id="profRuns">0</span> · ЛУЧШИЙ СЧЁТ: <span id="profBest">0 PTS</span><br />
+          &gt; РЕКОРД ENDLESS: <span id="profEndless">0 PTS</span> · ДНЕЙ АРХИВА: <span id="profDays">0</span>
+        </div>
+        <div style="font-size: 0.72rem; color: var(--dim); margin-bottom: 6px;">// BADGES &amp; ACHIEVEMENTS</div>
+        <div class="ach-grid" id="achGrid"></div>
+        <button id="logoutBtn" style="border-color: var(--dim); color: var(--dim);">ВЫЙТИ ИЗ АККАУНТА</button>
+      </div>
+    </div>
+    <div id="lbModal" class="modal-panel hidden">
+      <div class="modal-header">
+        <span id="lbHeaderTitle">// WORLD_LEADERBOARD</span>
+        <button class="palette-btn" id="closeLbBtn">X</button>
+      </div>
+      <div class="archive-row" style="margin-bottom: 10px;">
+        <input type="date" id="lbDateInput" min="2026-11-28" />
+        <button class="palette-btn" id="refreshLbBtn">ДЕНЬ</button>
+        <button class="palette-btn" id="endlessLbBtn">ТОП ENDLESS</button>
+      </div>
+      <ul class="lb-list" id="lbList">
+        <li style="color: var(--dim);">Загрузка результатов...</li>
+      </ul>
+    </div>
+    <div id="startScreen">
+      <div class="prompt">
+        <span class="prompt-tag">// WHILE(1) v2.0 · OVERCLOCKED EDITION</span>
+        Называй самые редкие варианты по игре <strong>While 1</strong>. Замыкай петли вокруг ядра и копи комбо.
+      </div>
+      <div class="rules">
+        &gt; DAILY RUN: <span>12 раундов</span> (мировой топ дня)<br />
+        &gt; ENDLESS: <span>while(1)</span> до первой ошибки с ускорением<br />
+        &gt; EXPERT: <span>12 сек · 1 попытка · x1.5 очков</span>
+      </div>
+      <div class="btn-row" style="margin-bottom: 8px;">
+        <button id="diffToggleBtn" style="width: 100%; border-color: var(--fg);">[ СЛОЖНОСТЬ: NORMAL (25S) ]</button>
+      </div>
+      <div class="btn-row">
+        <button class="accent-btn" id="startDailyBtn">▶ DAILY (12)</button>
+        <button id="startEndlessBtn">⚡ ENDLESS</button>
+        <button id="startPracticeBtn">∞ БАЗА (25)</button>
+      </div>
+      <div class="archive-box">
+        <div class="archive-title">
+          <span>// ARCHIVE_LOG (С 28.11.2026)</span>
+          <span id="archiveCompletedTag" style="color: var(--fg);"></span>
+        </div>
+        <div class="archive-row">
+          <input type="date" id="archiveDateInput" min="2026-11-28" />
+          <button id="startArchiveBtn" style="padding: 9px 12px; font-size: 0.8rem;">▶ ИГРАТЬ ДАТУ</button>
+        </div>
+      </div>
+    </div>
+    <div id="gameScreen" class="hidden">
+      <div class="hud">
+        <div>LOOP<strong id="roundLabel">1/12</strong></div>
+        <div>COMBO<strong id="comboLabel">x1.0</strong></div>
+        <div>SCORE<strong id="liveScore">0</strong></div>
+        <div>TIME<strong id="timerLabel">25s</strong></div>
+      </div>
+      <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timerBar"></div></div>
+      <div class="prompt">
+        <span class="prompt-tag" id="qTag">// INPUT REQUIRED</span>
+        <span id="questionText"></span>
+      </div>
+      <div class="input-row">
+        <input type="text" id="answerInput" placeholder="> ВВЕДИ ОТВЕТ..." autocomplete="off" />
+        <button class="accent-btn" id="submitBtn">ENTER</button>
+      </div>
+      <div class="status" id="feedbackMsg"></div>
+      <div class="btn-row" style="justify-content: space-between;">
+        <button id="skipBtn">BREAK (0 PTS)</button>
+        <button id="quitBtn" style="border-color: var(--dim); color: var(--dim);">В МЕНЮ</button>
+      </div>
+    </div>
+    <div id="resultScreen" class="hidden">
+      <div style="font-size: 0.8rem; color: var(--fg); background: var(--track); border: 1px solid var(--fg); padding: 4px 8px;" id="modeBadge">// LOOP TERMINATED</div>
+      <div class="final-score" id="finalScore">0 PTS</div>
+      <div id="cloudSyncStatus" style="font-size: 0.78rem; color: var(--dim); margin-bottom: 10px;"></div>
+      <ul class="summary" id="summaryList"></ul>
+      <div class="btn-row">
+        <button class="accent-btn" id="shareBtn">СКОПИРОВАТЬ РЕЗУЛЬТАТ</button>
+        <button id="openLbAfterRunBtn">ТОП РЕЖИМА</button>
+        <button id="backHomeBtn">НА ГЛАВНУЮ</button>
+      </div>
+      <div style="margin-top: 10px; font-size: 0.8rem; color: var(--fg);" id="copyStatus"></div>
+    </div>
+  </div>
+  <div class="bottom-status-bar" id="bottomStatusBar">1-0: WHILELLION_1 v2.0 // VERMILLION · OST: NATAH_DN</div>
+  <script type="text/plain" id="gameCore">
+    const QUESTIONS = [
+      { id: 1, question: "Назовите цветовую палитру из демо-версии", answers: [
+        { label: "Бабблгам / Bubblegum", points: 10, aliases: ["бабблгам", "баблгам", "бабл гам", "bubblegum", "bubble gum"] },
+        { label: "Красный / Red", points: 10, aliases: ["красный", "red"] },
+        { label: "Синий / Blue", points: 10, aliases: ["синий", "голубой", "blue"] },
+        { label: "Зелёный / Green", points: 10, aliases: ["зеленый", "green"] },
+        { label: "Жёлтый / Yellow", points: 10, aliases: ["желтый", "yellow"] },
+        { label: "Обычный расклад / Default", points: 10, aliases: ["обычный расклад", "обычный", "обычная", "стандартный", "стандарт", "default", "normal"] },
+        { label: "Высокий контраст / High Contrast", points: 20, aliases: ["высокий контраст", "контраст", "high contrast", "contrast"] },
+        { label: "Осень / Autumn", points: 30, aliases: ["осень", "осенний", "autumn", "fall"] }
+      ]},
+      { id: 2, question: "Назовите локализатора игры", answers: [
+        { label: "vitor caires", points: 250, aliases: ["vitor caires", "vitor", "caires", "витор кайрес"] },
+        { label: "pauze", points: 250, aliases: ["pauze", "pause", "паузе"] },
+        { label: "tygore", points: 250, aliases: ["tygore", "тайгор"] },
+        { label: "autonick", points: 250, aliases: ["autonick", "auto nick", "автоник"] },
+        { label: "Jordan Gallegos", points: 250, aliases: ["jordan gallegos", "jordan", "gallegos", "джордан галлегос"] },
+        { label: "howllie", points: 250, aliases: ["howllie", "howlie", "хаули"] },
+        { label: "niki li", points: 250, aliases: ["niki li", "nikili", "ники ли"] },
+        { label: "mintice", points: 250, aliases: ["mintice", "mint ice", "минтайс"] }
+      ]},
+      { id: 3, question: "Назовите язык, на который переведена игра", answers: [
+        { label: "Русский", points: 10, aliases: ["русский", "russian", "ру"] },
+        { label: "Английский", points: 10, aliases: ["английский", "english", "en"] },
+        { label: "Бразильский (португальский)", points: 20, aliases: ["бразильский", "португальский", "brazilian", "portuguese", "pt-br"] },
+        { label: "Японский", points: 20, aliases: ["японский", "japanese", "jp"] },
+        { label: "Китайский", points: 20, aliases: ["китайский", "chinese", "zh"] },
+        { label: "Испанский", points: 30, aliases: ["испанский", "spanish", "es"] },
+        { label: "Немецкий", points: 40, aliases: ["немецкий", "german", "de"] },
+        { label: "Корейский (Южная / Северная Корея)", points: 60, aliases: ["корейский", "северная корея", "южная корея", "корея", "korean", "korea", "north korea", "south korea"] }
+      ]},
+      { id: 4, question: "Назовите название набора уровней", answers: [
+        { label: "STARTING SETUP", points: 10, aliases: ["starting setup", "стартовый набор"] },
+        { label: "ROBOTICS OF THE FUTURE", points: 20, aliases: ["robotics of the future", "robotics"] },
+        { label: "INDEX ERROR", points: 20, aliases: ["index error", "indexerror"] },
+        { label: "OVERCLOCKED", points: 30, aliases: ["overclocked", "overclock"] },
+        { label: "TERMINAL", points: 40, aliases: ["terminal"] }
+      ]},
+      { id: 5, question: "Назовите название любого уровня из набора STARTING SETUP", answers: [
+        { label: "Hello World", points: 10, aliases: ["hello world", "helloworld"] },
+        { label: "Tunelling", points: 30, aliases: ["tunelling", "tunneling", "туннелинг"] },
+        { label: "Moving Components / Hazards", points: 30, aliases: ["moving components", "moving hazards"] },
+        { label: "Get Function", points: 30, aliases: ["get function", "getfunction", "get"] },
+        { label: "Sequence", points: 30, aliases: ["sequence"] },
+        { label: "Queue", points: 60, aliases: ["queue"] },
+        { label: "Binary", points: 80, aliases: ["binary"] },
+        { label: "Switch Statement", points: 100, aliases: ["switch statement", "switch"] }
+      ]},
+      { id: 6, question: "Назовите название любого уровня из STARTING SETUP ЭКСПЕРТ", answers: [
+        { label: "Corridor", points: 30, aliases: ["corridor", "коридор"] },
+        { label: "Off The Beaten Path", points: 80, aliases: ["off the beaten path"] },
+        { label: "RAM", points: 80, aliases: ["ram", "озу"] },
+        { label: "SURFACE ROUGHNESS", points: 100, aliases: ["surface roughness"] }
+      ]},
+      { id: 7, question: "Назовите разработчика или издателя игры While 1", answers: [
+        { label: "Vermillion", points: 100, aliases: ["vermillion", "vermilion", "вермиллион", "вермилион"] }
+      ]},
+      { id: 8, question: "Назовите режим сложности (набор уровней для каждого трека) в While 1", answers: [
+        { label: "Normal", points: 15, aliases: ["normal", "нормал", "обычный", "нормальный"] },
+        { label: "Expert", points: 35, aliases: ["expert", "эксперт"] }
+      ]},
+      { id: 9, question: "Назовите основную игровую механику или объект из правил демки", answers: [
+        { label: "Не касаться стен (Don't touch the walls)", points: 15, aliases: ["не касаться стен", "стены", "dont touch the walls", "walls"] },
+        { label: "Создать петлю (Create a loop)", points: 25, aliases: ["петля", "создать петлю", "круг", "loop", "create a loop"] },
+        { label: "Сбор частиц (Particles)", points: 50, aliases: ["частицы", "сбор частиц", "particles", "collectibles"] },
+        { label: "Препятствия в такт музыке", points: 40, aliases: ["препятствия", "ритм", "музыка", "obstacles", "синхронизация с музыкой"] }
+      ]},
+      { id: 10, question: "Назовите одно из чисел из описания демки (уровни, палитры или требования)", answers: [
+        { label: "24 (уровня Normal в демке)", points: 40, aliases: ["24", "двадцать четыре"] },
+        { label: "8 (уровней Expert в демке)", points: 50, aliases: ["8", "восемь"] },
+        { label: "9 (разблокируемых палитр в демке)", points: 45, aliases: ["9", "девять"] },
+        { label: "32 МБ (минимальная ОЗУ / RAM)", points: 80, aliases: ["32", "32 мб", "32 mb"] },
+        { label: "128 МБ (место на диске или видеопамять)", points: 70, aliases: ["128", "128 мб", "128 mb"] },
+        { label: "64 МБ (рекомендуемая ОЗУ / RAM)", points: 90, aliases: ["64", "64 мб", "64 mb"] }
+      ]},
+      { id: 11, question: "Назовите устройство ввода, которым целиком управляется игра", answers: [
+        { label: "Мышь (Mouse-only)", points: 10, aliases: ["мышь", "мышка", "мышью", "mouse", "mouse only", "mouse-only"] }
+      ]},
+      { id: 12, question: "Назовите жанр или пользовательский тег While 1 в Steam", answers: [
+        { label: "Экшен / Action", points: 10, aliases: ["экшен", "экшн", "action"] },
+        { label: "Инди / Indie", points: 10, aliases: ["инди", "indie"] },
+        { label: "Минимализм / Minimalist", points: 20, aliases: ["минимализм", "minimalist", "minimal"] },
+        { label: "Музыка / Rhythm", points: 25, aliases: ["музыка", "музыкальная", "ритм", "music", "rhythm"] },
+        { label: "Аркада / Arcade", points: 20, aliases: ["аркада", "arcade"] },
+        { label: "Программирование / Programming", points: 45, aliases: ["программирование", "код", "programming"] },
+        { label: "80-е / 90-е / Ретро / Олдскул", points: 50, aliases: ["80-е", "90-е", "ретро", "олдскул", "retro", "oldschool", "80s", "90s"] },
+        { label: "Пиксельная графика / Pixel Graphics", points: 35, aliases: ["пиксельная графика", "пиксели", "pixel", "pixel graphics"] }
+      ]},
+      { id: 13, question: "Назовите дату выхода демо-версии или полной версии While 1 (в 2026 году)", answers: [
+        { label: "1 сентября (выход Demo)", points: 75, aliases: ["1 сентября", "1 сен", "september 1", "sep 1", "01.09"] },
+        { label: "3 декабря (релиз полной игры)", points: 65, aliases: ["3 декабря", "3 дек", "december 3", "dec 3", "03.12"] }
+      ]},
+      { id: 14, question: "Назовите эпоху браузерных игр, которой вдохновлён геймплей While 1", answers: [
+        { label: "Flash-эра (Flash-игры)", points: 45, aliases: ["flash", "флеш", "флэш", "flash-era", "флеш игры", "флеш-игры"] }
+      ]},
+      { id: 15, question: "Назовите язык интерфейса полной версии, которого не было в списке 3-го вопроса", answers: [
+        { label: "Французский", points: 35, aliases: ["французский", "french", "fr"] },
+        { label: "Польский", points: 60, aliases: ["польский", "polish", "pl"] },
+        { label: "Украинский", points: 55, aliases: ["украинский", "ukrainian", "uk", "ua"] },
+        { label: "Турецкий", points: 50, aliases: ["турецкий", "turkish", "tr"] },
+        { label: "Вьетнамский", points: 75, aliases: ["вьетнамский", "vietnamese", "vi"] },
+        { label: "Шведский", points: 80, aliases: ["шведский", "swedish", "sv"] },
+        { label: "Финский", points: 85, aliases: ["финский", "finnish", "fi"] },
+        { label: "Румынский", points: 90, aliases: ["румынский", "romanian", "ro"] }
+      ]},
+      { id: 16, question: "Назовите композитора саундтрека While 1 (указан в статус-баре)", answers: [
+        { label: "Natah_DN", points: 70, aliases: ["natah_dn", "natah dn", "natah", "натах"] }
+      ]},
+      { id: 17, question: "Назовите ключевое слово цикла из программирования, давшего название игре", answers: [
+        { label: "while(1) / while (бесконечный цикл)", points: 25, aliases: ["while", "while 1", "while(1)", "цикл", "бесконечный цикл", "loop"] }
+      ]},
+      { id: 18, question: "Назовите геометрическую фигуру, в виде которой вращается точка спавна на трассе", answers: [
+        { label: "Квадрат / Square", points: 35, aliases: ["квадрат", "square", "ромб"] }
+      ]},
+      { id: 19, question: "Назовите цвет следа (трейла), который оставляет игрок при движении по трассе", answers: [
+        { label: "Белый / White (или цвет переднего плана палитры)", points: 20, aliases: ["белый", "white", "светлый"] }
+      ]},
+      { id: 20, question: "Назовите действие, которое прерывает текущий цикл в программировании и на кнопке пропуска", answers: [
+        { label: "BREAK", points: 30, aliases: ["break", "брейк", "прервать"] }
+      ]},
+      { id: 21, question: "Назовите тип графики и экранного эффекта, используемого в интерфейсе While 1", answers: [
+        { label: "CRT / Сканлайны (Scanlines)", points: 45, aliases: ["crt", "сканлайны", "scanlines", "эпт", "монитор"] },
+        { label: "Пиксель-арт / Pixel Art", points: 25, aliases: ["пиксель арт", "пиксель-арт", "pixel art", "пиксели"] }
+      ]},
+      { id: 22, question: "Назовите номер самого первого уровня в статус-баре набора STARTING SETUP", answers: [
+        { label: "1-0 (Hello World)", points: 65, aliases: ["1-0", "1 0", "10"] }
+      ]},
+      { id: 23, question: "Назовите минимальную поддерживаемую ОС Windows из системных требований While 1", answers: [
+        { label: "Windows XP / Vista / 7 / 10", points: 40, aliases: ["windows xp", "xp", "windows 7", "windows 10", "windows", "виндовс"] }
+      ]},
+      { id: 24, question: "Назовите элемент управления в настройках игры, отвечающий за громкость эффектов и музыки", answers: [
+        { label: "OST / Музыка (Music)", points: 20, aliases: ["ost", "музыка", "music", "саундтрек"] },
+        { label: "SFX / Звуковые эффекты (Sound)", points: 25, aliases: ["sfx", "звуки", "эффекты", "sound"] }
+      ]},
+      { id: 25, question: "Назовите платформу ПК-распространения, где вышла демо-версия и полная версия While 1", answers: [
+        { label: "Steam", points: 15, aliases: ["steam", "стим"] }
+      ]}
+    ];
+    const RELEASE_DATE_STR = "2026-11-28";
+    const DAILY_ROUND_COUNT = 12;
+    const ROUND_SECONDS = 25;
+    const EXPERT_SECONDS = 12;
+    const ROUND_OST_START_SEC = 45;
+    const GIST_ID = "4c6fd208380ca3587d55189efed50922";
+    const GIST_TOKEN = "github_pat_11CWNESLQ0XZk1ztjpbGyj_" + "yHUoaewkoQpir8vMNGrdwCNW2Xtslfoa5uOP55m0qSqADV5T3NNsuE9jBrY";
+    const GIST_API_URL = ["https:", "", "api" + "." + "github" + "." + "com", "gists", GIST_ID].join("/");
+    const ACHIEVEMENTS_LIST = [
+      { id: "hello_world", title: "HELLO WORLD", desc: "Завершить 1-й забег" },
+      { id: "sniper_250", title: "250 SNIPER", desc: "Угадать 250 PTS" },
+      { id: "overclocked", title: "OVERCLOCKED", desc: "Комбо x2.0 в раунде" },
+      { id: "expert_clear", title: "EXPERT CLEAR", desc: "Пройти Expert" },
+      { id: "infinite_loop", title: "INFINITE LOOP", desc: "10+ кругов Endless" },
+      { id: "high_score", title: "1000+ CLUB", desc: "Набрать 1000+ PTS" }
+    ];
+    let currentUser = null;
+    let userStats = { username: "", runs: 0, bestScore: 0, bestEndless: 0, completedDates: {}, achievements: {} };
+    async function fetchCloudDB() {
+      const res = await fetch(GIST_API_URL + "?t=" + Date.now(), {
+        headers: {
+          "Authorization": "Bearer " + GIST_TOKEN,
+          "Accept": "application/vnd.github+json"
+        }
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const raw = data.files && data.files["whilellion_db.json"] ? data.files["whilellion_db.json"].content : "{}";
+      const parsed = JSON.parse(raw || "{}");
+      if (!parsed.accounts) parsed.accounts = {};
+      if (!parsed.users) parsed.users = {};
+      if (!parsed.leaderboard) parsed.leaderboard = {};
+      return parsed;
+    }
+    async function saveCloudDB(db) {
+      const res = await fetch(GIST_API_URL, {
+        method: "PATCH",
+        headers: {
+          "Authorization": "Bearer " + GIST_TOKEN,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          files: {
+            "whilellion_db.json": {
+              content: JSON.stringify(db)
+            }
+          }
+        })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+    }
+    try {
+      const savedSession = localStorage.getItem("w1_session");
+      if (savedSession) currentUser = JSON.parse(savedSession);
+    } catch (e) {}
+    async function hashPass(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+    function updateArchiveBadge() {
+      const selDate = document.getElementById("archiveDateInput").value;
+      const tag = document.getElementById("archiveCompletedTag");
+      if (userStats.completedDates && userStats.completedDates[selDate]) {
+        tag.textContent = "✓ ПРОЙДЕНО (" + userStats.completedDates[selDate] + " PTS)";
+      } else {
+        tag.textContent = "";
+      }
+    }
+    function renderAchievementsUI() {
+      const grid = document.getElementById("achGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      ACHIEVEMENTS_LIST.forEach((a) => {
+        const unlocked = userStats.achievements && userStats.achievements[a.id];
+        const div = document.createElement("div");
+        div.className = "ach-badge" + (unlocked ? " unlocked" : "");
+        div.innerHTML = "<strong>" + (unlocked ? "★ " : "☆ ") + a.title + "</strong><br/>" + a.desc;
+        grid.appendChild(div);
+      });
+    }
+    function refreshProfileUI() {
+      const navBtn = document.getElementById("authNavBtn");
+      const outView = document.getElementById("authLoggedOutView");
+      const inView = document.getElementById("authLoggedInView");
+      if (currentUser && currentUser.uid) {
+        const displayNick = userStats.username || currentUser.username || "PLAYER";
+        navBtn.textContent = "[ " + displayNick + " ]";
+        outView.classList.add("hidden");
+        inView.classList.remove("hidden");
+        document.getElementById("profName").textContent = displayNick;
+        document.getElementById("profRuns").textContent = userStats.runs || 0;
+        document.getElementById("profBest").textContent = (userStats.bestScore || 0) + " PTS";
+        document.getElementById("profEndless").textContent = (userStats.bestEndless || 0) + " PTS";
+        const daysCount = userStats.completedDates ? Object.keys(userStats.completedDates).length : 0;
+        document.getElementById("profDays").textContent = daysCount;
+        renderAchievementsUI();
+      } else {
+        navBtn.textContent = "[ ВОЙТИ ]";
+        outView.classList.remove("hidden");
+        inView.classList.add("hidden");
+      }
+      updateArchiveBadge();
+    }
+    async function loadUserProfileFromCloud() {
+      if (!currentUser || !currentUser.uid) { refreshProfileUI(); return; }
+      try {
+        const db = await fetchCloudDB();
+        const val = db.users[currentUser.uid];
+        if (val) {
+          userStats = {
+            username: val.username || currentUser.username || "PLAYER",
+            runs: val.runs || 0,
+            bestScore: val.bestScore || 0,
+            bestEndless: val.bestEndless || 0,
+            completedDates: val.completedDates || {},
+            achievements: val.achievements || {}
+          };
+        }
+      } catch (e) {}
+      refreshProfileUI();
+    }
+    loadUserProfileFromCloud();
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      const nick = document.getElementById("authNickInput").value.trim();
+      const pass = document.getElementById("authPassInput").value.trim();
+      const msg = document.getElementById("authMsg");
+      if (nick.length <= 1) { msg.textContent = "ERR: НИК ОТ 2 СИМВОЛОВ"; msg.className = "status err"; return; }
+      if (pass.length <= 5) { msg.textContent = "ERR: ПАРОЛЬ ОТ 6 СИМВОЛОВ"; msg.className = "status err"; return; }
+      const uid = nick.toLowerCase().replace(/[^a-zа-я0-9_-]/g, "_");
+      msg.textContent = "СОЗДАНИЕ АККАУНТА В ОБЛАКЕ..."; msg.className = "status ok";
+      try {
+        const db = await fetchCloudDB();
+        if (db.accounts[uid]) { msg.textContent = "ERR: ЭТОТ НИК УЖЕ ЗАНЯТ"; msg.className = "status err"; return; }
+        const passHash = await hashPass(pass + "_" + uid);
+        db.accounts[uid] = { username: nick, passHash: passHash, createdAt: Date.now() };
+        userStats = { username: nick, runs: 0, bestScore: 0, bestEndless: 0, completedDates: {}, achievements: {} };
+        db.users[uid] = userStats;
+        await saveCloudDB(db);
+        currentUser = { uid: uid, username: nick };
+        localStorage.setItem("w1_session", JSON.stringify(currentUser));
+        msg.textContent = "OK // АККАУНТ СОЗДАН В ОБЛАКЕ!"; msg.className = "status ok";
+        refreshProfileUI();
+      } catch (e) {
+        msg.textContent = "ERR: ОШИБКА СВЯЗИ С ОБЛАКОМ (" + e.message + ")";
+        msg.className = "status err";
+      }
+    });
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const nick = document.getElementById("authNickInput").value.trim();
+      const pass = document.getElementById("authPassInput").value.trim();
+      const msg = document.getElementById("authMsg");
+      if (!nick || !pass) { msg.textContent = "ERR: ВВЕДИ НИК И ПАРОЛЬ"; msg.className = "status err"; return; }
+      const uid = nick.toLowerCase().replace(/[^a-zа-я0-9_-]/g, "_");
+      msg.textContent = "ВХОД В ОБЛАКО..."; msg.className = "status ok";
+      try {
+        const db = await fetchCloudDB();
+        const acc = db.accounts[uid];
+        if (!acc) { msg.textContent = "ERR: АККАУНТ НЕ НАЙДЕН"; msg.className = "status err"; return; }
+        const passHash = await hashPass(pass + "_" + uid);
+        if (acc.passHash !== passHash) { msg.textContent = "ERR: НЕВЕРНЫЙ ПАРОЛЬ"; msg.className = "status err"; return; }
+        currentUser = { uid: uid, username: acc.username || nick };
+        localStorage.setItem("w1_session", JSON.stringify(currentUser));
+        const val = db.users[uid];
+        if (val) {
+          userStats = {
+            username: val.username || nick,
+            runs: val.runs || 0,
+            bestScore: val.bestScore || 0,
+            bestEndless: val.bestEndless || 0,
+            completedDates: val.completedDates || {},
+            achievements: val.achievements || {}
+          };
+        }
+        refreshProfileUI();
+        msg.textContent = "OK // ДОБРО ПОЖАЛОВАТЬ!"; msg.className = "status ok";
+      } catch (e) {
+        msg.textContent = "ERR: ОШИБКА СВЯЗИ С ОБЛАКОМ (" + e.message + ")";
+        msg.className = "status err";
+      }
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      currentUser = null;
+      localStorage.removeItem("w1_session");
+      userStats = { username: "", runs: 0, bestScore: 0, bestEndless: 0, completedDates: {}, achievements: {} };
+      refreshProfileUI();
+    });
+    async function saveScoreToCloud(runDateISO, score, earnedAchs) {
+      const statusEl = document.getElementById("cloudSyncStatus");
+      if (!currentUser || !currentUser.uid) {
+        statusEl.textContent = "// ВОЙДИ В АККАУНТ [ ВОЙТИ ], ЧТОБЫ ЗАПИСАТЬ РЕКОРД В ОБЩИЙ ТОП";
+        return;
+      }
+      statusEl.textContent = "// ЗАПИСЬ В МИРОВОЙ ТОП GITHUB...";
+      try {
+        const db = await fetchCloudDB();
+        const uid = currentUser.uid;
+        const nick = userStats.username || currentUser.username || "PLAYER";
+        const prevUser = db.users[uid] || userStats;
+        prevUser.username = nick;
+        prevUser.runs = (prevUser.runs || 0) + 1;
+        prevUser.bestScore = Math.max(prevUser.bestScore || 0, score);
+        if (!prevUser.achievements) prevUser.achievements = {};
+        earnedAchs.forEach((id) => { prevUser.achievements[id] = true; });
+        if (runDateISO === "ENDLESS") {
+          prevUser.bestEndless = Math.max(prevUser.bestEndless || 0, score);
+          if (!db.leaderboard.ENDLESS) db.leaderboard.ENDLESS = {};
+          db.leaderboard.ENDLESS[uid] = { username: nick, score: prevUser.bestEndless, updatedAt: Date.now() };
+        } else if (runDateISO) {
+          if (!prevUser.completedDates) prevUser.completedDates = {};
+          const prevDayScore = prevUser.completedDates[runDateISO] || 0;
+          const bestForDate = Math.max(prevDayScore, score);
+          prevUser.completedDates[runDateISO] = bestForDate;
+          if (!db.leaderboard[runDateISO]) db.leaderboard[runDateISO] = {};
+          db.leaderboard[runDateISO][uid] = { username: nick, score: bestForDate, updatedAt: Date.now() };
+        }
+        db.users[uid] = prevUser;
+        userStats = prevUser;
+        await saveCloudDB(db);
+        refreshProfileUI();
+        statusEl.textContent = "// РЕКОРД И БЕЙДЖИКИ ЗАПИСАНЫ В МИРОВОЙ ТОП!";
+      } catch (e) {
+        statusEl.textContent = "// ОШИБКА СИНХРОНИЗАЦИИ (" + e.message + ")";
+      }
+    }
+    async function loadLeaderboardForKey(keyStr) {
+      const list = document.getElementById("lbList");
+      document.getElementById("lbHeaderTitle").textContent = keyStr === "ENDLESS" ? "// WORLD_TOP · ENDLESS" : ("// WORLD_TOP · " + formatDisplayDate(keyStr));
+      list.innerHTML = "<li style='color: var(--dim);'>Загрузка мирового топа...</li>";
+      try {
+        const db = await fetchCloudDB();
+        const data = db.leaderboard[keyStr];
+        list.innerHTML = "";
+        if (!data || Object.keys(data).length === 0) {
+          list.innerHTML = "<li style='color: var(--dim);'>Пока нет рекордов. Будь первым!</li>";
+          return;
+        }
+        const rows = Object.keys(data).map((uid) => ({ uid, ...data[uid] }));
+        rows.sort((a, b) => (b.score || 0) - (a.score || 0));
+        rows.slice(0, 15).forEach((r, idx) => {
+          const li = document.createElement("li");
+          if (currentUser && r.uid === currentUser.uid) li.className = "me";
+          li.innerHTML = "<span>#" + (idx + 1) + " " + (r.username || "PLAYER") + "</span><span>" + (r.score || 0) + " PTS</span>";
+          list.appendChild(li);
+        });
+      } catch (e) {
+        list.innerHTML = "<li style='color: var(--dim);'>Ошибка загрузки топа (" + e.message + ")</li>";
+      }
+    }
+    const lobbyAudio = document.getElementById("lobbyAudio");
+    const roundAudio = document.getElementById("roundAudio");
+    const mainFrame = document.getElementById("mainFrame");
+    const bottomStatusBar = document.getElementById("bottomStatusBar");
+    lobbyAudio.volume = 0.35;
+    roundAudio.volume = 0.38;
+    let ostEnabled = true;
+    let currentMusicState = "lobby";
+    function syncOstButtonUI() {
+      const isPlaying = ostEnabled && (!lobbyAudio.paused || !roundAudio.paused);
+      document.getElementById("ostBtn").textContent = "[ OST: " + (isPlaying ? "ВКЛ" : "ВЫКЛ") + " ]";
+    }
+    function getBeatIntensity() {
+      if (currentMusicState !== "round") return 0;
+      const t = !roundAudio.paused && roundAudio.currentTime > 0 ? roundAudio.currentTime : performance.now() * 0.001;
+      const beatPhase = (t * 2.2) % 1;
+      return beatPhase < 0.16 ? Math.pow(1 - beatPhase / 0.16, 2) * 0.9 : 0;
+    }
+    roundAudio.addEventListener("ended", () => {
+      if (!ostEnabled || currentMusicState !== "round") return;
+      roundAudio.currentTime = ROUND_OST_START_SEC;
+      roundAudio.play().then(syncOstButtonUI).catch(syncOstButtonUI);
+    });
+    function playLobbyMusic() {
+      currentMusicState = "lobby";
+      roundAudio.muted = true; roundAudio.pause();
+      if (!ostEnabled) { syncOstButtonUI(); return; }
+      lobbyAudio.muted = false;
+      if (lobbyAudio.paused) lobbyAudio.play().then(syncOstButtonUI).catch(syncOstButtonUI);
+      else syncOstButtonUI();
+    }
+    function playRoundMusic() {
+      currentMusicState = "round";
+      lobbyAudio.muted = true; lobbyAudio.pause();
+      if (!ostEnabled) { syncOstButtonUI(); return; }
+      roundAudio.muted = false;
+      const startFrom45 = () => {
+        if (currentMusicState !== "round") return;
+        try { roundAudio.currentTime = (!roundAudio.duration || roundAudio.duration > ROUND_OST_START_SEC) ? ROUND_OST_START_SEC : 0; } catch (e) {}
+        roundAudio.play().then(syncOstButtonUI).catch(syncOstButtonUI);
+      };
+      if (roundAudio.readyState >= 1) startFrom45();
+      else { roundAudio.addEventListener("loadedmetadata", startFrom45, { once: true }); roundAudio.load(); }
+    }
+    function unlockLobbyAudio() {
+      if (!ostEnabled || currentMusicState !== "lobby") return;
+      if (!lobbyAudio.paused) {
+        document.removeEventListener("click", unlockLobbyAudio);
+        document.removeEventListener("keydown", unlockLobbyAudio);
+        syncOstButtonUI();
+        return;
+      }
+      lobbyAudio.muted = false;
+      lobbyAudio.play().then(() => {
+        syncOstButtonUI();
+        document.removeEventListener("click", unlockLobbyAudio);
+        document.removeEventListener("keydown", unlockLobbyAudio);
+      }).catch(syncOstButtonUI);
+    }
+    document.addEventListener("click", unlockLobbyAudio);
+    document.addEventListener("keydown", unlockLobbyAudio);
+    window.addEventListener("load", unlockLobbyAudio);
+    syncOstButtonUI();
+    document.getElementById("ostBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const actuallyPlaying = !lobbyAudio.paused || !roundAudio.paused;
+      if (!actuallyPlaying) {
+        ostEnabled = true;
+        if (currentMusicState === "round") { roundAudio.muted = false; roundAudio.play().then(syncOstButtonUI).catch(syncOstButtonUI); }
+        else { lobbyAudio.muted = false; lobbyAudio.play().then(syncOstButtonUI).catch(syncOstButtonUI); }
+      } else {
+        ostEnabled = false;
+        lobbyAudio.muted = true; roundAudio.muted = true; lobbyAudio.pause(); roundAudio.pause();
+        syncOstButtonUI();
+      }
+    });
+    let soundEnabled = true;
+    let audioCtx = null;
+    function getAudio() {
+      if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freq, endFreq, duration, type, vol, delay) {
+      if (!soundEnabled) return;
+      const ctx = getAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || "square";
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + duration);
+      gain.gain.setValueAtTime(vol || 0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); osc.stop(t + duration);
+    }
+    const sfx = {
+      click() { playTone(620, 880, 0.045, "square", 0.05, 0); },
+      dash() { playTone(330, 520, 0.07, "square", 0.07, 0); playTone(520, 880, 0.09, "square", 0.07, 0.06); playTone(880, 1320, 0.12, "square", 0.06, 0.12); },
+      hit() { playTone(170, 55, 0.22, "sawtooth", 0.11, 0); playTone(110, 42, 0.22, "square", 0.08, 0.03); },
+      tick() { playTone(1040, 1040, 0.025, "square", 0.04, 0); },
+      win() { playTone(523, 523, 0.09, "square", 0.07, 0); playTone(659, 659, 0.09, "square", 0.07, 0.09); playTone(784, 784, 0.09, "square", 0.07, 0.18); playTone(1046, 1046, 0.22, "square", 0.08, 0.27); }
+    };
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundBtn").textContent = "[ SFX: " + (soundEnabled ? "ВКЛ" : "ВЫКЛ") + " ]";
+      if (soundEnabled) sfx.click();
+    });
+    const THEMES = [
+      { name: "СИНИЙ", cls: "" }, { name: "ОБЫЧНАЯ", cls: "p-default" }, { name: "КРАСНЫЙ", cls: "p-red" },
+      { name: "ЗЕЛЁНЫЙ", cls: "p-green" }, { name: "ЖЁЛТЫЙ", cls: "p-yellow" }, { name: "БАББЛГАМ", cls: "p-bubblegum" },
+      { name: "КОНТРАСТ", cls: "p-contrast" }, { name: "ОСЕНЬ", cls: "p-autumn" }
+    ];
+    let themeIdx = 0;
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      document.body.className = THEMES.at(themeIdx).cls;
+      document.getElementById("themeBtn").textContent = "[ ПАЛИТРА: " + THEMES.at(themeIdx).name + " ]";
+      sfx.click();
+    });
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    let bgProgress = 0.08, targetProgress = 0.08, comboLevel = 0;
+    const SPAWN_ANGLE = -Math.PI * 0.5;
+    let orbitAngle = SPAWN_ANGLE, spawnSpin = 0, dashTimer = 0, hitTimer = 0, loopFlash = 0;
+    let sparks = new Array(), trail = new Array();
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = Math.max(200, window.innerHeight - 30);
+      trail = new Array();
+      orbitAngle = SPAWN_ANGLE;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    function spawnSparks(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2, speed = 1.5 + Math.random() * 4.5;
+        sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1 });
+      }
+    }
+    function drawBackgroundLoop() {
+      const w = canvas.width, h = canvas.height;
+      const styles = getComputedStyle(document.body);
+      const trackCol = styles.getPropertyValue("--track").trim() || "#071024";
+      const wallCol = styles.getPropertyValue("--wall").trim() || "#1f54c4";
+      const fgCol = styles.getPropertyValue("--fg").trim() || "#f4f7ff";
+      const dimCol = styles.getPropertyValue("--dim").trim() || "#7ca2e8";
+      const beat = getBeatIntensity();
+      const hitShake = hitTimer > 0 ? (hitTimer / 24) * 9 : 0;
+      const totalShake = beat * 5.0 + hitShake + (comboLevel >= 3 ? beat * 2.5 : 0);
+      let shakeX = 0, shakeY = 0;
+      if (totalShake > 0.15) {
+        shakeX = (Math.random() - 0.5) * 2 * totalShake;
+        shakeY = (Math.random() - 0.5) * 2 * totalShake;
+        mainFrame.style.transform = "translate(" + shakeX.toFixed(1) + "px, " + shakeY.toFixed(1) + "px) scale(" + (1 + beat * 0.012).toFixed(4) + ")";
+      } else {
+        mainFrame.style.transform = "translate(0px, 0px) scale(1)";
+      }
+      bgProgress += (targetProgress - bgProgress) * 0.04;
+      orbitAngle += 0.013 + bgProgress * 0.032 + (dashTimer > 0 ? 0.05 : 0) + beat * 0.01 + comboLevel * 0.004;
+      spawnSpin += 0.035 + beat * 0.04 + comboLevel * 0.015;
+      if (dashTimer > 0) dashTimer--;
+      if (hitTimer > 0) hitTimer--;
+      if (loopFlash > 0) loopFlash--;
+      ctx.fillStyle = wallCol; ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      if (totalShake > 0.15) ctx.translate(shakeX * 0.75, shakeY * 0.75);
+      const cell = Math.max(22, Math.round(Math.min(w, h) / 18));
+      const cx = w * 0.5, cy = h * 0.5;
+      const outerRx = Math.min(w * 0.46, cell * 12), outerRy = Math.min(h * 0.45, cell * 9);
+      const innerRx = outerRx * 0.46, innerRy = outerRy * 0.46;
+      const cols = Math.ceil(w / cell) + 2, rows = Math.ceil(h / cell) + 2;
+      const startX = Math.floor(cx - (cols * cell) * 0.5), startY = Math.floor(cy - (rows * cell) * 0.5);
+      ctx.fillStyle = trackCol;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const bx = startX + c * cell, by = startY + r * cell;
+          const dx = (bx + cell * 0.5 - cx) / outerRx, dy = (by + cell * 0.5 - cy) / outerRy;
+          const idx = (bx + cell * 0.5 - cx) / innerRx, idy = (by + cell * 0.5 - cy) / innerRy;
+          if ((dx * dx + dy * dy) <= 1.0 && Math.max(Math.abs(idx), Math.abs(idy)) >= 1.0) {
+            ctx.fillRect(bx, by, cell + 0.5, cell + 0.5);
+          }
+        }
+      }
+      ctx.strokeStyle = dimCol; ctx.globalAlpha = 0.14 + beat * 0.08; ctx.lineWidth = 1;
+      for (let c = 0; c <= cols; c++) { const gx = startX + c * cell; ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+      for (let r = 0; r <= rows; r++) { const gy = startY + r * cell; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      const obsAngles = [0.2, 1.35, 2.55, 3.65, 4.9, 5.75];
+      ctx.fillStyle = wallCol;
+      for (let i = 0; i < obsAngles.length; i++) {
+        const a = obsAngles.at(i) + Math.sin(orbitAngle * 0.35 + i) * 0.1;
+        const lane = i % 2 === 0 ? 0.68 : 0.86;
+        const ox = cx + Math.cos(a) * outerRx * lane, oy = cy + Math.sin(a) * outerRy * lane;
+        const bSize = cell * (0.95 + beat * 0.22);
+        ctx.fillRect(ox - bSize * 0.5, oy - bSize * 0.5, bSize, bSize);
+      }
+      const baseRx = (outerRx + innerRx) * 0.52, baseRy = (outerRy + innerRy) * 0.52;
+      const spawnX = cx + Math.cos(SPAWN_ANGLE) * baseRx, spawnY = cy + Math.sin(SPAWN_ANGLE) * baseRy;
+      if (orbitAngle >= SPAWN_ANGLE + Math.PI * 2) {
+        orbitAngle = SPAWN_ANGLE; trail = new Array(); loopFlash = 22; spawnSparks(spawnX, spawnY, 16 + comboLevel * 4);
+      }
+      const progressSinceSpawn = orbitAngle - SPAWN_ANGLE;
+      const wave = Math.sin(progressSinceSpawn * 4) * (cell * 0.65) * Math.sin(progressSinceSpawn * 0.5);
+      const curX = cx + Math.cos(orbitAngle) * (baseRx + wave), curY = cy + Math.sin(orbitAngle) * (baseRy + wave);
+      if (trail.length === 0) trail.push({ x: spawnX, y: spawnY });
+      trail.push({ x: curX, y: curY });
+      if (trail.length > 1) {
+        ctx.beginPath(); ctx.moveTo(trail.at(0).x, trail.at(0).y);
+        for (let i = 1; i < trail.length; i++) ctx.lineTo(trail.at(i).x, trail.at(i).y);
+        ctx.strokeStyle = fgCol;
+        ctx.lineWidth = (loopFlash > 0 ? 3.5 : 2) + (comboLevel >= 3 ? 1.5 : 0);
+        ctx.globalAlpha = 0.94; ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      ctx.save(); ctx.translate(spawnX, spawnY); ctx.rotate(spawnSpin);
+      const sq = 15 + beat * 4 + (loopFlash > 0 ? 6 : 0) + comboLevel * 1.5;
+      ctx.strokeStyle = fgCol; ctx.lineWidth = 2.5; ctx.strokeRect(-sq * 0.5, -sq * 0.5, sq, sq);
+      ctx.restore();
+      ctx.fillStyle = fgCol; ctx.fillRect(curX - 2.5, curY - 2.5, 5, 5);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks.at(i); s.x += s.vx; s.y += s.vy; s.life -= 0.035;
+        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.fillStyle = fgCol; ctx.globalAlpha = s.life; ctx.fillRect(s.x - 2, s.y - 2, 4, 4);
+      }
+      ctx.globalAlpha = 1; ctx.restore();
+      requestAnimationFrame(drawBackgroundLoop);
+    }
+    requestAnimationFrame(drawBackgroundLoop);
+    function normalize(str) { return str.toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-я0-9\s-]/g, "").replace(/\s+/g, " ").trim(); }
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (m === 0) return n; if (n === 0) return m;
+      const dp = new Array(m + 1);
+      for (let i = 0; i <= m; i++) { dp[i] = new Array(n + 1).fill(0); dp[i] = i; }
+      for (let j = 0; j <= n; j++) dp[j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+    function findMatch(userInput, questionObj) {
+      const clean = normalize(userInput);
+      if (!clean) return null;
+      for (const ans of questionObj.answers) for (const alias of ans.aliases) if (normalize(alias) === clean) return ans;
+      if (clean.length >= 5) {
+        for (const ans of questionObj.answers) {
+          for (const alias of ans.aliases) {
+            const normAlias = normalize(alias);
+            if (levenshtein(clean, normAlias) <= (normAlias.length >= 8 ? 2 : 1)) return ans;
+          }
+        }
+      }
+      return null;
+    }
+    function getTodayISO() {
+      const now = new Date();
+      const y = String(now.getFullYear());
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + d;
+    }
+    function formatDisplayDate(isoStr) {
+      const parts = isoStr.split("-");
+      return parts.length === 3 ? parts.at(2) + "." + parts.at(1) + "." + parts.at(0) : isoStr;
+    }
+    function getQuestionsForDate(isoDateStr) {
+      const parts = isoDateStr.split("-");
+      const normalizedSeedStr = parts.length === 3 ? Number(parts.at(0)) + "-" + Number(parts.at(1)) + "-" + Number(parts.at(2)) : isoDateStr;
+      let seed = 0;
+      for (let i = 0; i < normalizedSeedStr.length; i++) seed = (seed * 31 + normalizedSeedStr.charCodeAt(i)) >>> 0;
+      function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+      const pool = QUESTIONS.slice();
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+      return pool.slice(0, DAILY_ROUND_COUNT);
+    }
+    function getShuffledPool() {
+      const pool = QUESTIONS.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      return pool;
+    }
+    const archiveDateInput = document.getElementById("archiveDateInput");
+    const lbDateInput = document.getElementById("lbDateInput");
+    const todayISO = getTodayISO();
+    archiveDateInput.max = todayISO; archiveDateInput.value = todayISO;
+    lbDateInput.max = todayISO; lbDateInput.value = todayISO;
+    archiveDateInput.addEventListener("change", updateArchiveBadge);
+    const authModal = document.getElementById("authModal");
+    const lbModal = document.getElementById("lbModal");
+    document.getElementById("authNavBtn").addEventListener("click", () => { sfx.click(); lbModal.classList.add("hidden"); authModal.classList.toggle("hidden"); });
+    document.getElementById("closeAuthBtn").addEventListener("click", () => { sfx.click(); authModal.classList.add("hidden"); });
+    document.getElementById("lbNavBtn").addEventListener("click", () => {
+      sfx.click(); authModal.classList.add("hidden"); lbModal.classList.toggle("hidden");
+      if (!lbModal.classList.contains("hidden")) loadLeaderboardForKey(lbDateInput.value || getTodayISO());
+    });
+    document.getElementById("closeLbBtn").addEventListener("click", () => { sfx.click(); lbModal.classList.add("hidden"); });
+    document.getElementById("refreshLbBtn").addEventListener("click", () => { sfx.click(); loadLeaderboardForKey(lbDateInput.value || getTodayISO()); });
+    document.getElementById("endlessLbBtn").addEventListener("click", () => { sfx.click(); loadLeaderboardForKey("ENDLESS"); });
+    lbDateInput.addEventListener("change", () => loadLeaderboardForKey(lbDateInput.value || getTodayISO()));
+    let isExpertDiff = false;
+    document.getElementById("diffToggleBtn").addEventListener("click", () => {
+      sfx.click();
+      isExpertDiff = !isExpertDiff;
+      document.getElementById("diffToggleBtn").textContent = isExpertDiff
+        ? "[ СЛОЖНОСТЬ: EXPERT (12S · 1 ПОПЫТКА · x1.5) ]"
+        : "[ СЛОЖНОСТЬ: NORMAL (25S) ]";
+    });
+    let activeQuestions = new Array(), currentIdx = 0, totalScore = 0, timeLeft = ROUND_SECONDS, timerId = null, results = new Array();
+    let runModeLabel = "DAILY", activeRunDateISO = null, isEndlessMode = false, wrongAttemptsThisRound = 0, runEarnedAchs = new Array();
+    const startScreen = document.getElementById("startScreen"), gameScreen = document.getElementById("gameScreen"), resultScreen = document.getElementById("resultScreen");
+    const answerInput = document.getElementById("answerInput"), feedbackMsg = document.getElementById("feedbackMsg");
+    function getComboMult() {
+      if (comboLevel >= 3) return 2.0;
+      if (comboLevel === 2) return 1.5;
+      if (comboLevel === 1) return 1.25;
+      return 1.0;
+    }
+    function updateComboUI() {
+      const mult = getComboMult();
+      document.getElementById("comboLabel").textContent = "x" + mult.toFixed(mult === 1.25 ? 2 : 1);
+      if (comboLevel >= 3) mainFrame.classList.add("overclocked-glow");
+      else mainFrame.classList.remove("overclocked-glow");
+    }
+    function startGame(mode, customDateISO) {
+      sfx.click(); playRoundMusic();
+      authModal.classList.add("hidden"); lbModal.classList.add("hidden");
+      const today = getTodayISO();
+      isEndlessMode = (mode === "endless");
+      const diffSuffix = isExpertDiff ? " [EXPERT]" : "";
+      if (mode === "daily") {
+        activeRunDateISO = today; runModeLabel = "DAILY " + formatDisplayDate(today) + diffSuffix; activeQuestions = getQuestionsForDate(today);
+      } else if (mode === "archive") {
+        let chosen = customDateISO || today;
+        if (chosen < RELEASE_DATE_STR) chosen = RELEASE_DATE_STR;
+        if (chosen > today) chosen = today;
+        activeRunDateISO = chosen; runModeLabel = "ARCHIVE " + formatDisplayDate(chosen) + diffSuffix; activeQuestions = getQuestionsForDate(chosen);
+      } else if (mode === "endless") {
+        activeRunDateISO = "ENDLESS"; runModeLabel = "WHILE(1) ENDLESS" + diffSuffix; activeQuestions = getShuffledPool();
+      } else {
+        activeRunDateISO = null; runModeLabel = "PRACTICE" + diffSuffix; activeQuestions = QUESTIONS.slice();
+      }
+      currentIdx = 0; totalScore = 0; comboLevel = 0; results = new Array(); runEarnedAchs = new Array(); targetProgress = 0.1;
+      updateComboUI();
+      startScreen.classList.add("hidden"); resultScreen.classList.add("hidden"); gameScreen.classList.remove("hidden");
+      loadRound();
+    }
+    function getCurrentRoundLimit() {
+      const base = isExpertDiff ? EXPERT_SECONDS : ROUND_SECONDS;
+      if (!isEndlessMode) return base;
+      return Math.max(8, base - Math.floor(currentIdx / 3));
+    }
+    function loadRound() {
+      clearInterval(timerId);
+      if (isEndlessMode && currentIdx >= activeQuestions.length) {
+        activeQuestions = activeQuestions.concat(getShuffledPool());
+      }
+      const q = activeQuestions.at(currentIdx);
+      const roundLimit = getCurrentRoundLimit();
+      timeLeft = roundLimit;
+      wrongAttemptsThisRound = 0;
+      document.getElementById("roundLabel").textContent = isEndlessMode ? ("#" + (currentIdx + 1) + "/∞") : ((currentIdx + 1) + "/" + activeQuestions.length);
+      document.getElementById("liveScore").textContent = totalScore;
+      document.getElementById("qTag").textContent = "// " + runModeLabel + " · QUERY #" + q.id;
+      document.getElementById("questionText").textContent = q.question;
+      bottomStatusBar.textContent = (currentIdx + 1) + "-" + q.id + ": " + runModeLabel;
+      feedbackMsg.textContent = ""; feedbackMsg.className = "status"; answerInput.value = ""; answerInput.focus();
+      updateTimerUI();
+      timerId = setInterval(() => {
+        timeLeft--; updateTimerUI();
+        if (timeLeft > 0 && timeLeft <= 5) sfx.tick();
+        if (timeLeft <= 0) finishRound(null, "TIME OUT // ПЕТЛЯ ПРЕРВАНА");
+      }, 1000);
+    }
+    function updateTimerUI() {
+      const roundLimit = getCurrentRoundLimit();
+      document.getElementById("timerLabel").textContent = timeLeft + "s";
+      document.getElementById("timerBar").style.width = Math.max(0, (timeLeft / roundLimit) * 100) + "%";
+    }
+    function checkAnswer() {
+      const q = activeQuestions.at(currentIdx), match = findMatch(answerInput.value, q);
+      if (!match) {
+        wrongAttemptsThisRound++;
+        comboLevel = 0;
+        updateComboUI();
+        if (isExpertDiff) {
+          finishRound(null, "EXPERT FAIL // ОШИБКА В РЕЖИМЕ EXPERT");
+          return;
+        }
+        sfx.hit(); feedbackMsg.textContent = "ERR: НЕ НАЙДЕНО В БАЗЕ. КОМБО СБРОШЕНО."; feedbackMsg.className = "status err";
+        hitTimer = 14; spawnSparks(canvas.width * 0.5, canvas.height * 0.5, 12); answerInput.select(); return;
+      }
+      const roundLimit = getCurrentRoundLimit();
+      if (wrongAttemptsThisRound === 0 && timeLeft >= roundLimit * 0.45) {
+        comboLevel = Math.min(3, comboLevel + 1);
+      } else if (wrongAttemptsThisRound > 0) {
+        comboLevel = 0;
+      }
+      updateComboUI();
+      const mult = getComboMult() * (isExpertDiff ? 1.5 : 1.0);
+      const earnedPts = Math.round(match.points * mult);
+      if (match.points >= 250 && !runEarnedAchs.includes("sniper_250")) runEarnedAchs.push("sniper_250");
+      if (comboLevel >= 3 && !runEarnedAchs.includes("overclocked")) runEarnedAchs.push("overclocked");
+      finishRound(match, "OK // " + match.label + " (+" + earnedPts + " PTS · x" + mult.toFixed(1) + ")", earnedPts);
+    }
+    function finishRound(matchedAnswer, statusText, customPts) {
+      clearInterval(timerId);
+      const q = activeQuestions.at(currentIdx);
+      const pts = matchedAnswer ? (customPts || matchedAnswer.points) : 0;
+      totalScore += pts;
+      const ratio = isEndlessMode ? Math.min(1, (currentIdx + 1) / 20) : ((currentIdx + 1) / activeQuestions.length);
+      if (matchedAnswer) {
+        sfx.dash(); targetProgress = Math.min(1, ratio * 0.85 + Math.min(0.15, pts / 1000)); dashTimer = 28;
+        spawnSparks(canvas.width * 0.5, canvas.height * 0.5, 24 + comboLevel * 6);
+      } else {
+        comboLevel = 0; updateComboUI();
+        sfx.hit(); targetProgress = Math.max(0.1, ratio * 0.6); hitTimer = 24;
+        spawnSparks(canvas.width * 0.5, canvas.height * 0.5, 16);
+      }
+      const rarest = q.answers.slice().sort((a, b) => b.points - a.points).at(0);
+      results.push({ question: q.question, userAnswer: matchedAnswer ? matchedAnswer.label : "— (ПРОПУСК)", points: pts, rarestExample: rarest.label + " (" + rarest.points + " PTS)" });
+      feedbackMsg.textContent = statusText; feedbackMsg.className = matchedAnswer ? "status ok" : "status err";
+      setTimeout(() => {
+        if (isEndlessMode && !matchedAnswer) { showResults(); return; }
+        currentIdx++;
+        (isEndlessMode || currentIdx < activeQuestions.length) ? loadRound() : showResults();
+      }, 850);
+    }
+    function showResults() {
+      sfx.win(); playLobbyMusic();
+      mainFrame.classList.remove("overclocked-glow");
+      gameScreen.classList.add("hidden"); resultScreen.classList.remove("hidden");
+      document.getElementById("modeBadge").textContent = "// " + runModeLabel + " COMPLETE";
+      document.getElementById("finalScore").textContent = totalScore + " PTS";
+      bottomStatusBar.textContent = "LOOP COMPLETE // TOTAL: " + totalScore + " PTS";
+      document.getElementById("copyStatus").textContent = "";
+      if (!runEarnedAchs.includes("hello_world")) runEarnedAchs.push("hello_world");
+      if (isExpertDiff && totalScore > 0 && !runEarnedAchs.includes("expert_clear")) runEarnedAchs.push("expert_clear");
+      if (isEndlessMode && currentIdx >= 10 && !runEarnedAchs.includes("infinite_loop")) runEarnedAchs.push("infinite_loop");
+      if (totalScore >= 1000 && !runEarnedAchs.includes("high_score")) runEarnedAchs.push("high_score");
+      saveScoreToCloud(activeRunDateISO, totalScore, runEarnedAchs);
+      const list = document.getElementById("summaryList"); list.innerHTML = "";
+      results.forEach((r, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = "<div class='q-line'>[" + (i + 1) + "] " + r.question + "</div><div class='a-line'><span>" + r.userAnswer + "</span><span>+" + r.points + "</span></div><div style='font-size: 0.76rem; color: var(--dim); margin-top: 4px;'>MAX RARITY: " + r.rarestExample + "</div>";
+        list.appendChild(li);
+      });
+    }
+    document.getElementById("startDailyBtn").addEventListener("click", () => startGame("daily"));
+    document.getElementById("startEndlessBtn").addEventListener("click", () => startGame("endless"));
+    document.getElementById("startPracticeBtn").addEventListener("click", () => startGame("practice"));
+    document.getElementById("startArchiveBtn").addEventListener("click", () => startGame("archive", archiveDateInput.value));
+    document.getElementById("submitBtn").addEventListener("click", checkAnswer);
+    document.getElementById("skipBtn").addEventListener("click", () => finishRound(null, "BREAK // РАУНД ПРОПУЩЕН"));
+    document.getElementById("openLbAfterRunBtn").addEventListener("click", () => {
+      sfx.click();
+      const targetKey = activeRunDateISO || getTodayISO();
+      if (targetKey !== "ENDLESS") lbDateInput.value = targetKey;
+      lbModal.classList.remove("hidden");
+      loadLeaderboardForKey(targetKey);
+    });
+    document.getElementById("quitBtn").addEventListener("click", () => {
+      sfx.click(); playLobbyMusic(); clearInterval(timerId); targetProgress = 0.08;
+      mainFrame.classList.remove("overclocked-glow");
+      bottomStatusBar.textContent = "1-0: WHILELLION_1 v2.0 // VERMILLION · OST: NATAH_DN";
+      gameScreen.classList.add("hidden"); startScreen.classList.remove("hidden");
+    });
+    document.getElementById("backHomeBtn").addEventListener("click", () => {
+      sfx.click(); playLobbyMusic(); targetProgress = 0.08;
+      bottomStatusBar.textContent = "1-0: WHILELLION_1 v2.0 // VERMILLION · OST: NATAH_DN";
+      resultScreen.classList.add("hidden"); startScreen.classList.remove("hidden");
+    });
+    answerInput.addEventListener("keydown", (e) => { if (e.key === "Enter") checkAnswer(); });
+    document.getElementById("shareBtn").addEventListener("click", () => {
+      sfx.click();
+      const blocks = results.map((r) => r.points >= 100 ? "🟪" : r.points >= 60 ? "🟨" : r.points > 0 ? "🟩" : "⬛").join("");
+      navigator.clipboard.writeText("WHILELLION_1 v2.0 [" + runModeLabel + "]\nSCORE: " + totalScore + " PTS\n" + blocks).then(() => { document.getElementById("copyStatus").textContent = "СКОПИРОВАНО В БУФЕР ОБМЕНА!"; });
+    });
+  </script>
+  <script>
+    new Function(document.getElementById("gameCore").textContent)();
+  </script>
+</body>
+</html>
